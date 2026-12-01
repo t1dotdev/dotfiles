@@ -1,35 +1,18 @@
 schemaVersion = 5
 
-[appTheming]
-custom = []
-terminalColors = "palette"
-
-[appTheming.ghostty]
-enabled = false
-
-[appTheming.herdr]
-enabled = false
-reloadSavedMachines = true
-
-[appTheming.kitty]
-enabled = false
-
-[appTheming.neovim]
-enabled = false
-
 [appearance]
 mode = "dark"
 tabRailAppIcons = false
 
 [borders]
-enabled = false
-width = 4.0
+enabled = true
+width = 5.0
 
 [borders.color]
 alpha = 1.0
-blue = 0.9411764705882353
-green = 0.43529411764705883
-red = 0.4784313725490196
+blue = 0.979300037944676
+green = 1.0
+red = 0.08458520228437894
 
 [clipboard]
 historyEnabled = false
@@ -37,10 +20,6 @@ ignoredTypes = []
 maxItemBytes = 8388608
 maxItems = 200
 maxTotalBytes = 67108864
-
-[commandPalette]
-searchedModes = ["windows", "applications", "commands", "files"]
-unifiedSearch = false
 
 [dwindle]
 defaultSplitRatio = 1.0
@@ -51,7 +30,6 @@ splitWidthMultiplier = 1.0
 useGlobalGaps = true
 
 [focus]
-clickFocusWithoutScrolling = false
 crossesMonitorAtEdge = false
 edgeNavigationInterval = 1.5
 followsMouse = false
@@ -79,9 +57,7 @@ defaultLayoutType = "niri"
 hotkeysEnabled = true
 hyperKeyModifiers = "Control+Option+Shift+Command"
 ipcEnabled = false
-pausePalettePasteDuringSecureInput = true
 preventSleepEnabled = false
-slideWorkspaceSwitches = false
 systemHyperTrigger = "None"
 updateChecksEnabled = true
 workspaceAutoBackAndForth = false
@@ -92,7 +68,7 @@ adoptNativeResize = false
 dwindleGroupDragAcrossDisplays = "group"
 fingerCount = 3
 invertDirection = true
-mouseMoveModifierKey = "off"
+mouseMoveModifierKey = "option"
 mouseResizeModifierKey = "option"
 mouseWheelSensitivity = 1.0
 overviewGestureEnabled = false
@@ -105,7 +81,6 @@ trackpadScrollStyle = "snap"
 windowGestureSensitivity = 1.0
 windowMoveEnabled = false
 windowMoveFingerCount = 4
-windowMoveSensitivity = 2.0
 windowResizeEnabled = false
 windowResizeFingerCount = 3
 workspaceSwipeAxis = "vertical"
@@ -126,37 +101,10 @@ enabled = false
 [launcher]
 appFolders = []
 cliFolders = []
+entries = []
 shell = "system"
 shellExecutable = ""
 terminal = "terminal"
-
-[[launcher.entries]]
-arguments = []
-command = ""
-id = "395140CC-EBFA-4484-B48D-8F69B50256B3"
-interpreter = ""
-keywords = ""
-kind = "application"
-name = "Rex Beta"
-path = "/Applications/Rex Beta.app"
-shell = "defaultShell"
-shellExecutable = ""
-terminal = "defaultTerminal"
-workingDirectory = ""
-
-[[launcher.entries]]
-arguments = []
-command = ""
-id = "005BF393-2302-4B0D-80B2-2CEB9238B552"
-interpreter = ""
-keywords = ""
-kind = "application"
-name = "Safari"
-path = "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"
-shell = "defaultShell"
-shellExecutable = ""
-terminal = "defaultTerminal"
-workingDirectory = ""
 
 [mouseWarp]
 constrainToArrangement = false
@@ -168,22 +116,14 @@ allowOverscroll = false
 alwaysCenterSingleColumn = false
 centerFocusedColumn = "never"
 containerPrimarySpanPresets = [0.3333333333333333, 0.5, 0.6666666666666666]
-defaultContainerPrimarySpan = 1.0
+defaultContainerPrimarySpan = 0.5
 edgeGaps = true
-edgePeekPercent = 0.0
-fitToVisibleContainerCount = false
 infiniteLoop = false
-keepExistingWindowWidth = false
-keepSizeOnUnstack = false
-keepSizesOnDisplayMove = false
-keepSizesOnSettingsChange = false
-keepStripEndsOnScreen = false
-moveWindowStacksIntoColumn = false
+moveWindowStacksIntoColumn = true
 overscrollVisibleStripPercent = 5
 resizeStepPercent = 5
-shrinkToFit = false
-singleWindowFit = "container_primary_span"
-visibleContainerCount = 1
+singleWindowFit = "fill"
+visibleContainerCount = 2
 
 [overview]
 enabled = true
@@ -193,7 +133,7 @@ mouseScrollSpeed = 1.0
 zoom = 1.0
 
 [overview.backdrop]
-alpha = 1.0
+alpha = 0.0
 blue = 0.08
 green = 0.05
 red = 0.05
@@ -232,52 +172,8 @@ provider = "ghostty"
 widthPercent = 50.0
 
 [routing]
-mode = "custom"
-
-[[routing.arrangements]]
-id = "0E1A7BA9-C379-4869-A6F5-8356C1E6BCE7"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 0
-monitorDisplayUUID = "2E426AA7-0E14-4144-83D1-581D9B008033"
-monitorName = "Mi Monitor"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 1
-monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
-monitorName = "Built-in Retina Display"
-
-[[routing.arrangements]]
-id = "A171C2AB-3464-44D4-95B8-6A45ACEE4BBB"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 1
-monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
-monitorName = "Built-in Retina Display"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 0
-monitorDisplayUUID = "29A0ECE2-BB6D-408E-AF06-792541CEC46F"
-monitorName = "Apple TV (AirPlay)"
-
-[[routing.arrangements]]
-id = "F6359995-CD98-4D9F-808E-9F530E3238D3"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 0
-monitorDisplayUUID = "0830BA63-7CBD-4F99-ABD9-A638A627CB77"
-monitorName = "STM-HS-IN (AirPlay)"
-
-[[routing.arrangements.monitors]]
-gridColumn = 0
-gridRow = 1
-monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
-monitorName = "Built-in Retina Display"
+arrangements = []
+mode = "macOS"
 
 [scratchpads]
 
@@ -294,8 +190,7 @@ weather = true
 [statusBar]
 showAppNames = false
 showIcon = true
-showLayout = false
-showWorkspaceName = true
+showWorkspaceName = false
 useWorkspaceId = false
 
 [statusMenu]
@@ -319,7 +214,7 @@ autoHideHideDelayMilliseconds = 0.0
 autoHideRevealDelayMilliseconds = 0.0
 backgroundOpacity = 0.1
 deduplicateAppIcons = false
-enabled = false
+enabled = true
 excludedBundleIDs = []
 fullWidth = false
 fullWidthNotchMode = "rightOfNotch"
@@ -663,19 +558,19 @@ binding = "Unassigned"
 id = "switchWorkspace.previous"
 
 [[hotkeys]]
-binding = "Option+H"
+binding = "Option+Left Arrow"
 id = "focus.left"
 
 [[hotkeys]]
-binding = "Option+J"
+binding = "Option+Down Arrow"
 id = "focus.down"
 
 [[hotkeys]]
-binding = "Option+K"
+binding = "Option+Up Arrow"
 id = "focus.up"
 
 [[hotkeys]]
-binding = "Option+L"
+binding = "Option+Right Arrow"
 id = "focus.right"
 
 [[hotkeys]]
@@ -775,19 +670,19 @@ binding = "Unassigned"
 id = "moveColumnToWorkspace.8"
 
 [[hotkeys]]
-binding = "Option+Shift+H"
+binding = "Option+Shift+Left Arrow"
 id = "move.left"
 
 [[hotkeys]]
-binding = "Option+Shift+J"
+binding = "Option+Shift+Down Arrow"
 id = "move.down"
 
 [[hotkeys]]
-binding = "Option+Shift+K"
+binding = "Option+Shift+Up Arrow"
 id = "move.up"
 
 [[hotkeys]]
-binding = "Option+Shift+L"
+binding = "Option+Shift+Right Arrow"
 id = "move.right"
 
 [[hotkeys]]
@@ -859,7 +754,7 @@ binding = "Unassigned"
 id = "moveWindowToMonitor.down"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Option+Return"
 id = "toggleFullscreen"
 
 [[hotkeys]]
@@ -1179,15 +1074,7 @@ binding = "Unassigned"
 id = "newShellAppWindow.example"
 
 [[hotkeys]]
-binding = "Option+Command+Z"
-id = "undo"
-
-[[hotkeys]]
-binding = "Option+Shift+Command+Z"
-id = "redo"
-
-[[hotkeys]]
-binding = "Unassigned"
+binding = "Control+Option+Space"
 id = "openCommandPalette"
 
 [[hotkeys]]
@@ -1227,7 +1114,7 @@ binding = "Unassigned"
 id = "rescueOffscreenWindows"
 
 [[hotkeys]]
-binding = "Option+Shift+Space"
+binding = "Unassigned"
 id = "toggleFocusedWindowFloating"
 
 [[hotkeys]]
@@ -1259,7 +1146,7 @@ binding = "Option+Grave"
 id = "toggleQuakeTerminal"
 
 [[hotkeys]]
-binding = "Unassigned"
+binding = "Option+Shift+L"
 id = "toggleWorkspaceLayout"
 
 [[hotkeys]]
@@ -1270,57 +1157,9 @@ id = "toggleOverview"
 binding = "Unassigned"
 id = "toggleSystemStats"
 
-[[hotkeys]]
-binding = "Option+Shift+Return"
-id = "openApp.com.apple.Safari"
-
-[[hotkeys]]
-binding = "Option+Return"
-id = "openApp.com.superlogical.rex"
-
-[[monitorGapOverrides]]
-id = "02C4011F-2084-405C-AF76-9E32D3E9321A"
-innerGap = 16.0
-monitorDisplayUUID = "C8006B71-A955-47A6-99F1-74E27C5587A6"
-monitorName = "Mi Monitor"
-outerGapBottom = 64.0
-outerGapLeft = 64.0
-outerGapRight = 64.0
-outerGapTop = 64.0
-
-[[monitorGapOverrides]]
-id = "B719BF76-9039-4FE7-A359-4FC266AB3E35"
-monitorDisplayUUID = "72B5E48D-2F83-4FB8-912D-C1E8F65FFA00"
-monitorName = "LG HDR WFHD"
-outerGapBottom = 40.0
-outerGapTop = 40.0
-
-[[monitorNiriOverrides]]
-id = "5EE965F1-27EE-42BB-9151-2E667B8038FF"
-monitorDisplayUUID = "72B5E48D-2F83-4FB8-912D-C1E8F65FFA00"
-monitorName = "LG HDR WFHD"
-singleWindowFit = "1920x900"
-visibleContainerCount = 2
-
-[[monitorNiriOverrides]]
-id = "065CBF32-BE18-4BBB-9964-82B7C4E2CF32"
-monitorDisplayUUID = "2E426AA7-0E14-4144-83D1-581D9B008033"
-monitorName = "Mi Monitor"
-singleWindowFit = "1920x1080"
-visibleContainerCount = 2
-
-[[monitorNiriOverrides]]
-defaultContainerPrimarySpan = "auto"
-fitToVisibleContainerCount = true
-id = "CA5D6ADD-F2D9-4B53-A099-3AABAB3FFE36"
-monitorDisplayUUID = "C8006B71-A955-47A6-99F1-74E27C5587A6"
-monitorName = "Mi Monitor"
-singleWindowFit = "1920x1080"
-visibleContainerCount = 2
-
 [[workspaces]]
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
-layoutType = "default"
+layoutType = "niri"
 name = "1"
 
 [workspaces.monitorAssignment]
@@ -1328,7 +1167,7 @@ type = "main"
 
 [[workspaces]]
 id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F"
-layoutType = "default"
+layoutType = "niri"
 name = "2"
 
 [workspaces.monitorAssignment]
@@ -1336,7 +1175,7 @@ type = "main"
 
 [[workspaces]]
 id = "BEB842B5-E894-4791-9FD1-397C3CDD3538"
-layoutType = "default"
+layoutType = "niri"
 name = "3"
 
 [workspaces.monitorAssignment]
@@ -1344,7 +1183,7 @@ type = "main"
 
 [[workspaces]]
 id = "248AA883-2261-4D45-943C-79C0E46A232B"
-layoutType = "default"
+layoutType = "niri"
 name = "4"
 
 [workspaces.monitorAssignment]
@@ -1352,44 +1191,42 @@ type = "main"
 
 [[workspaces]]
 id = "8B8C45D6-CE9E-41D9-BD50-BE4989D5E3DE"
-layoutType = "default"
+layoutType = "niri"
 name = "5"
 
 [workspaces.monitorAssignment]
 type = "main"
 
 [[workspaces]]
-displayName = "6"
+displayName = "❤️"
 id = "5953F2BF-A378-4266-91B2-287174C4FA4D"
-layoutType = "default"
+layoutType = "niri"
 name = "6"
 
 [workspaces.monitorAssignment]
 type = "secondary"
 
 [[workspaces]]
-displayName = "7"
+displayName = "🚀"
 id = "A7D5E104-6985-4516-8ED5-07F144F2A33D"
-layoutType = "default"
+layoutType = "niri"
 name = "7"
 
 [workspaces.monitorAssignment]
 type = "secondary"
 
 [[workspaces]]
-displayName = "8"
-id = "6C250DFB-9E0D-41D8-82C3-1E27FE216962"
-layoutType = "default"
+id = "0E18F6B0-345A-4078-8B21-33641F07A861"
+layoutType = "niri"
 name = "8"
 
 [workspaces.monitorAssignment]
-type = "secondary"
+type = "main"
 
 [[workspaces]]
-displayName = "9"
-id = "C71FCB8B-951B-43D8-8939-928E02E77621"
-layoutType = "default"
+id = "8D4D711C-2B2F-4FEC-86BF-FA952037738A"
+layoutType = "niri"
 name = "9"
 
 [workspaces.monitorAssignment]
-type = "secondary"
+type = "main"

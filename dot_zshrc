@@ -151,3 +151,4 @@ export FZF_DEFAULT_OPTS="--color=fg:-1,bg:-1,hl:#8751ff,fg+:#000000,bg+:#ffffff,
 # 📂 Named Directories
 # ─────────────────────────────────────────────────────────────
 [[ -z $z4h_win_home ]] || hash -d w=$z4h_win_home
+alias wiz='python3 ~/.claude/skills/wiz/wiz.py'

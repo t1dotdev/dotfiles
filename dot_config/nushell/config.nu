@@ -116,6 +116,7 @@ alias commit = claude -p '/caveman-commit Actually run the git commands now. Rev
 alias o = opencode
 alias y = yazi
 alias h = herdr
+alias wiz = python3 ~/.claude/skills/wiz/wiz.py
 
 
 # Starship prompt

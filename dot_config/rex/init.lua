@@ -23,3 +23,24 @@ rex.action{
 
 rex.bind("cmd+l", "lazygit")
 rex.bind("cmd+g", "client.find.next")
+
+-- >>> leaf >>>
+-- Managed by `leaf rex install`; `leaf rex uninstall` removes it.
+-- plugin: f49552ee7f638a32
+dofile("/Users/topone/.config/rex/plugins/leaf/init.lua").setup({ bin = { "/Users/topone/.local/bin/leaf" } })
+-- open: document classic simulator
+-- <<< leaf <<<
+
+-- Leaf shortcuts
+rex.bind("ctrl+cmd+p", "leaf_simulator")       -- phone
+rex.bind("ctrl+cmd+o", "leaf_open")            -- document
+rex.bind("ctrl+cmd+b", "leaf_browser")         -- browser
+rex.bind("ctrl+cmd+w", "leaf_board")           -- whiteboard
+rex.bind("ctrl+cmd+r", "leaf_review_changes")  -- review changes
+
+-- Pane focus. Bound here so leaf's phone pane sees them in `rex keymap --json`
+-- and hands them to Rex instead of typing them into the iPhone.
+rex.bind("ctrl+h", "pane.focus.left")
+rex.bind("ctrl+j", "pane.focus.down")
+rex.bind("ctrl+k", "pane.focus.up")
+rex.bind("ctrl+l", "pane.focus.right")

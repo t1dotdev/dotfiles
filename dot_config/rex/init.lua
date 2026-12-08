@@ -37,10 +37,3 @@ rex.bind("ctrl+cmd+o", "leaf_open")            -- document
 rex.bind("ctrl+cmd+b", "leaf_browser")         -- browser
 rex.bind("ctrl+cmd+w", "leaf_board")           -- whiteboard
 rex.bind("ctrl+cmd+r", "leaf_review_changes")  -- review changes
-
--- Pane focus. Bound here so leaf's phone pane sees them in `rex keymap --json`
--- and hands them to Rex instead of typing them into the iPhone.
-rex.bind("ctrl+h", "pane.focus.left")
-rex.bind("ctrl+j", "pane.focus.down")
-rex.bind("ctrl+k", "pane.focus.up")
-rex.bind("ctrl+l", "pane.focus.right")

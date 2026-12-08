@@ -1087,11 +1087,11 @@ local settings: OmniWMSettings = {
             id = "toggleSystemStats",
         },
         {
-            binding = "Option+Shift+Return",
+            binding = "Hyper+B",
             id = "openApp.com.brave.Browser",
         },
         {
-            binding = "Option+Return",
+            binding = "Hyper+T",
             id = "openApp.com.superlogical.rex",
         },
     },

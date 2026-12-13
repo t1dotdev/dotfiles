@@ -11,3 +11,9 @@
 ./dot_config/opencode/.gitignore
 ./dot_config/opencode/opencode.json.bak
 
+.config/omniwm/settings.toml*
+.config/omniwm/omniwm-config.d.luau
+.config/omniwm/shell/omniwm.d.luau
+.config/omniwm/shell/shell.toml
+.config/omniwm/shell/default
+.config/omniwm/shell/default/**

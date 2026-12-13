@@ -2,3 +2,10 @@ dot_config/nvim/pack/github/start/copilot.vim
 dot_config/nvim/dot_git
 dot_config/nushell/history.txt
 .omc/
+
+# omniwm: app-generated, legacy toml, backups
+dot_config/omniwm/private_settings.toml*
+dot_config/omniwm/omniwm-config.d.luau
+dot_config/omniwm/shell/omniwm.d.luau
+dot_config/omniwm/shell/shell.toml
+dot_config/omniwm/shell/default/

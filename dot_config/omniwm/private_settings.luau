@@ -1287,7 +1287,7 @@ local settings: OmniWMSettings = {
         enabled = true,
         optionTab = "allWorkspaces",
         order = "omniLayout",
-        scope = "allWorkspaces",
+        scope = "activeWorkspace",
         showFooter = true,
     },
     workspaceBar = {

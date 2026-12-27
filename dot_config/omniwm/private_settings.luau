@@ -1272,7 +1272,7 @@ local settings: OmniWMSettings = {
         showAppNames = false,
         showIcon = true,
         showLayout = false,
-        showWorkspaceName = false,
+        showWorkspaceName = true,
         useWorkspaceId = false,
     },
     statusMenu = {
@@ -1284,7 +1284,7 @@ local settings: OmniWMSettings = {
     },
     windowSwitcher = {
         commandTab = "activeWorkspace",
-        enabled = true,
+        enabled = false,
         optionTab = "allWorkspaces",
         order = "omniLayout",
         scope = "activeWorkspace",

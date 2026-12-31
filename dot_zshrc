@@ -78,9 +78,11 @@ function ls {
     n=$st[size]
     for unit in B kB MB GB TB; do (( n < 1000 )) && break; (( n /= 1000. )); done
     [[ $unit == B ]] || printf -v n '%.1f' $n
+    n+=" $unit"
+    [[ $c == dir ]] && n=-  # a real total needs du, which is slow on big folders
     f=${(V)f:t}
     (( max > 10 && ${(m)#f} > max )) && f="${(mr:max-1:)f}…"
-    cells+=($(( $#color - 2 )) "$f" $c "$n $unit" "$st[mtime]")
+    cells+=($(( $#color - 2 )) "$f" $c "$n" "$st[mtime]")
   done
   (( $#color > 1 )) || return 0
   _table '1 4' '1 @ 0 36 35' "${cells[@]}"

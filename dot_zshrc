@@ -18,7 +18,7 @@ export EDITOR=nvim
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 export LS_COLORS="di=34:ln=36:ex=32:or=31:tw=34:ow=34:st=34:pi=35:so=35:bd=35:cd=35"
 
-# Coding agents source this file; keep `cd` and `ls` standard for them.
+# Coding agents source this file; keep `cd` standard for them.
 [[ -o interactive ]] || return 0
 
 # ── History ──────────────────────────────────────────────────
@@ -43,7 +43,6 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
 # ── Aliases ──────────────────────────────────────────────────
-alias ls='eza -l --header --icons --git'
 alias n=nvim
 alias g=lazygit
 alias y=yazi
@@ -59,6 +58,44 @@ commit() {
   claude -p '/caveman-commit Actually run the git commands now. Review staged and unstaged changes, run git add -A, then run git commit with a clear conventional commit message.' --model claude-haiku-4-5 --allowedTools 'Bash(git status)' 'Bash(git status *)' 'Bash(git diff)' 'Bash(git diff *)' 'Bash(git log)' 'Bash(git log *)' 'Bash(git add *)' 'Bash(git commit *)' "$@"
 }
 ip() { ifconfig | awk '/^[a-z]/ { name = $1 } /inet6? / { print name, $2 }' | column -t }
+
+# ── ls as a table ────────────────────────────────────────────
+function ls {
+  # Table for `ls` or `ls folder` in a terminal; anything else is the normal ls.
+  if [[ ! -t 1 || $# -gt 1 || ( $# -eq 1 && ! -d $1 ) ]]; then command ls "$@"; return; fi
+  emulate -L zsh
+  zmodload -F zsh/stat b:zstat
+  local f n unit i c row line max=$(( COLUMNS - 50 ))
+  local -A st
+  local -a cells=('#' name type size modified) color=('') w=(0 0 0 0 0)
+  for f in ${1:-.}/*(N); do
+    zstat -L -s -F '%Y-%m-%d %H:%M' -H st -- $f || continue
+    case $st[mode] in
+      d*) color+=(34) c=dir ;;
+      l*) color+=(36) c=symlink ;;
+      *)  color+=(0)  c=file ;;
+    esac
+    n=$st[size]
+    for unit in B kB MB GB TB; do (( n < 1000 )) && break; (( n /= 1000. )); done
+    [[ $unit == B ]] || printf -v n '%.1f' $n
+    f=${(V)f:t}
+    (( max > 10 && ${(m)#f} > max )) && f="${(mr:max-1:)f}…"
+    cells+=($(( ${#color} - 2 )) "$f" $c "$n $unit" "$st[mtime]")
+  done
+  (( ${#color} > 1 )) || return 0
+  for (( i = 1; i <= $#cells; i++ )); do
+    c=$(( (i - 1) % 5 + 1 ))
+    (( ${(m)#cells[i]} > w[c] )) && w[c]=${(m)#cells[i]}
+  done
+  line="${(l:w[1]+2::─:)}X${(l:w[2]+2::─:)}X${(l:w[3]+2::─:)}X${(l:w[4]+2::─:)}X${(l:w[5]+2::─:)}"
+  print -r -- "╭${line//X/┬}╮"
+  for (( row = 0; row < $#color; row++ )); do
+    i=$(( row * 5 ))
+    print -r -- "│ ${(ml:w[1]:)cells[i+1]} │ "$'\e['"${color[row+1]:-1}m${(mr:w[2]:)cells[i+2]}"$'\e[0m'" │ ${(mr:w[3]:)cells[i+3]} │ ${(ml:w[4]:)cells[i+4]} │ ${(mr:w[5]:)cells[i+5]} │"
+    (( row )) || print -r -- "├${line//X/┼}┤"
+  done
+  print -r -- "╰${line//X/┴}╯"
+}
 
 # ── Herdr: name the pane after the folder ────────────────────
 if [[ -n $HERDR_PANE_ID ]]; then

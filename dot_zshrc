@@ -1,154 +1,76 @@
-# # ─────────────────────────────────────────────────────────────
-# 🐚 Start Nu Shell
-# ─────────────────────────────────────────────────────────────
-if [[ -z "$NU_VERSION" && -z "$ZSH_EXECUTION_STRING" && -t 0 ]]; then
-    export XDG_CONFIG_HOME="$HOME/.config"
-    exec nu
+# ── Environment ──────────────────────────────────────────────
+# Above the interactive check, so tools that source this file get it too.
+typeset -U path fpath
+path=(
+  ~/.local/bin
+  /opt/homebrew/opt/python@3.13/libexec/bin
+  ~/bin
+  ~/.bun/bin
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+  $path
+  ~/.opencode/bin
+)
+fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+
+export XDG_CONFIG_HOME=~/.config
+export EDITOR=nvim
+export STARSHIP_CONFIG=~/.config/starship/starship.toml
+export LS_COLORS="di=34:ln=36:ex=32:or=31:tw=34:ow=34:st=34:pi=35:so=35:bd=35:cd=35"
+
+# Coding agents source this file; keep `cd` and `ls` standard for them.
+[[ -o interactive ]] || return 0
+
+# ── History ──────────────────────────────────────────────────
+HISTFILE=~/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt share_history hist_ignore_all_dups hist_ignore_space
+
+# ── Editing and completion ───────────────────────────────────
+setopt auto_cd interactive_comments
+
+bindkey -v
+KEYTIMEOUT=1
+bindkey '^?' backward-delete-char
+bindkey '^[[3~' delete-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+
+# ── Aliases ──────────────────────────────────────────────────
+alias ls='eza -l --header --icons --git'
+alias n=nvim
+alias g=lazygit
+alias y=yazi
+alias c=claude
+alias o=opencode
+alias h=herdr
+alias t=tmux
+alias tl='tmux list-sessions'
+alias ta='tmux attach -t'
+alias tk='tmux kill-session -t'
+alias tka='tmux kill-server'
+commit() {
+  claude -p '/caveman-commit Actually run the git commands now. Review staged and unstaged changes, run git add -A, then run git commit with a clear conventional commit message.' --model claude-haiku-4-5 --allowedTools 'Bash(git status)' 'Bash(git status *)' 'Bash(git diff)' 'Bash(git diff *)' 'Bash(git log)' 'Bash(git log *)' 'Bash(git add *)' 'Bash(git commit *)' "$@"
+}
+ip() { ifconfig | awk '/^[a-z]/ { name = $1 } /inet6? / { print name, $2 }' | column -t }
+
+# ── Herdr: name the pane after the folder ────────────────────
+if [[ -n $HERDR_PANE_ID ]]; then
+  _herdr_pane_name() { herdr pane rename "$HERDR_PANE_ID" "${PWD:t}" &>/dev/null &! }
+  chpwd_functions+=(_herdr_pane_name)
+  _herdr_pane_name
 fi
-# ─────────────────────────────────────────────────────────────
-# 🚀 Zsh4Humans Base Configuration
-# https://github.com/romkatv/zsh4humans
-# ─────────────────────────────────────────────────────────────
-ZSH_AUTOSUGGEST_HISTORY_IGNORE=*
 
-zstyle ':z4h:' auto-update             'no'
-zstyle ':z4h:' auto-update-days       '28'
-zstyle ':z4h:bindkey' keyboard         'mac'
-zstyle ':z4h:' start-tmux              'no'
-zstyle ':z4h:' prompt-at-bottom        'no'
-zstyle ':z4h:' term-shell-integration  'yes'
-zstyle ':z4h:autosuggestions' forward-char 'accept'
-zstyle ':z4h:fzf-complete' recurse-dirs 'no'
-
-zstyle ':z4h:direnv'         enable 'no'
-zstyle ':z4h:direnv:success' notify 'yes'
-
-zstyle ':z4h:ssh:*'                   enable 'no'
-zstyle ':z4h:ssh:example-hostname1'   enable 'yes'
-zstyle ':z4h:ssh:*.example-hostname2' enable 'no'
-zstyle ':z4h:ssh:*' send-extra-files '~/.nanorc' '~/.env.zsh'
-
-z4h install ohmyzsh/ohmyzsh || return
-z4h init || return
-
-# ─────────────────────────────────────────────────────────────
-# 🛠 Load personal environment variables
-# ─────────────────────────────────────────────────────────────
-[ -f ~/.env.zsh ] && source ~/.env.zsh
-
-# ─────────────────────────────────────────────────────────────
-# 🌱 Path & Environment
-# ─────────────────────────────────────────────────────────────
-path=(~/bin $path)
-
-export EDITOR="nvim"
-export primary="#875fff"
-export GEM_HOME="$HOME/.gem"
-export PATH="$PATH:/users/petchx/development/flutter/bin"
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="$GEM_HOME/bin:$PATH"
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# ─────────────────────────────────────────────────────────────
-# ⚙️ Tool Initialization
-# ─────────────────────────────────────────────────────────────
-eval "$(zoxide init zsh)"
-# eval "$(thefuck --alias)"
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
-
-# ─────────────────────────────────────────────────────────────
-# 📁 Aliases
-# ─────────────────────────────────────────────────────────────
-alias cd="z"
-alias cdi="zi"
-alias tree='tree -a -i .git'
-alias ls="eza -l --icons --git --hyperlink --git-repos --color-scale-mode=gradient"
-alias ss="open /System/Library/CoreServices/ScreenSaverEngine.app"
-
-# Git & Dev
-alias g="lazygit"
-alias gc="git commit -m"
-alias n="nvim"
-alias s="spf ."
-# alias f="fuck"
-alias c="codex"
-
-# Bun & NPM
-alias bd="bun run dev"
-alias bi="bun install"
-alias bb="bun run build"
-alias bl="bun run lint"
-alias nd="npm run dev"
-alias ni="npm install"
-
-# Misc
-alias i="interpreter -y"
-alias ip="ipconfig getifaddr en0 || ipconfig getifaddr en1"
-
-# Tmux
-alias t="tmux"
-alias ta="tmux attach -t"
-alias td="tmux detach"
-alias tl="tmux ls"
-alias tk="tmux kill-session -t"
-alias tka="tmux kill-server"
-
-# Ollama
-alias os="ollama serve"
-alias oc="ollama run codellama"
-
-# ─────────────────────────────────────────────────────────────
-# 🔧 Functions
-# ─────────────────────────────────────────────────────────────
-autoload -Uz zmv
-
-function md() {
-  [[ $# == 1 ]] && mkdir -p -- "$1" && cd -- "$1"
-}
-compdef _directories md
-
-function y() {
-  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-  yazi "$@" --cwd-file="$tmp"
-  if cwd="$(<"$tmp")" && [[ -n $cwd && $cwd != "$PWD" ]]; then
-    cd "$cwd"
-  fi
-  rm -f "$tmp"
-}
-
-function p() {
-  echo -e "
-\e[38;5;99m██████╗ ███████╗████████╗ ██████╗██╗  ██╗██╗  ██╗\e[0m
-\e[38;5;99m██╔══██╗██╔════╝╚══██╔══╝██╔════╝██║  ██║╚██╗██╔╝\e[0m
-\e[38;5;99m██████╔╝█████╗     ██║   ██║     ███████║ ╚███╔╝ \e[0m
-\e[38;5;99m██╔═══╝ ██╔══╝     ██║   ██║     ██╔══██║ ██╔██╗ \e[0m
-\e[38;5;99m██║     ███████╗   ██║   ╚██████╗██║  ██║██╔╝ ██╗\e[0m
-\e[38;5;99m╚═╝     ╚══════╝   ╚═╝    ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝\e[0m"
-  echo -e "\n\e[38;5;99mIP -❯ \e[0m$(ip)"
-  echo -e "\e[38;5;99mPrimary -❯ \e[0m${primary}\n"
-}
-
-# ─────────────────────────────────────────────────────────────
-# 🎨 Theme & Highlighting
-# ─────────────────────────────────────────────────────────────
-source ~/.lscolors.sh
-
-export EXA_COLORS="da=38;5;7:uu=38;5;99:sn=38;5;99:ur=38;5;99:uw=38;5;99:ux=38;5;99:ue=38;5;99:gr=38;5;99:gw=38;5;99:gx=38;5;99:tr=38;5;99:tw=38;5;99:tx=38;5;99:xa=38;5;99"
-ZSH_HIGHLIGHT_STYLES[suffix-alias]=fg=99,underline 
-ZSH_HIGHLIGHT_STYLES[precommand]=fg=99
-ZSH_HIGHLIGHT_STYLES[arg0]=fg=99 
-# ZSH_HIGHLIGHT_STYLES[path]=none
-
-ZSH_HIGHLIGHT_STYLES[suffix-alias]="fg=99,underline"
-ZSH_HIGHLIGHT_STYLES[precommand]="fg=99"
-ZSH_HIGHLIGHT_STYLES[arg0]="fg=99"
-
-export FZF_DEFAULT_OPTS="--color=fg:-1,bg:-1,hl:#8751ff,fg+:#000000,bg+:#ffffff,hl+:#875aff,info:#ffffff,prompt:#875fff,pointer:#875aff,marker:#875aff,spinner:#875aff,header:#8751ff --preview-window=down:30%:sharp"
-
-
-# ─────────────────────────────────────────────────────────────
-# 📂 Named Directories
-# ─────────────────────────────────────────────────────────────
-[[ -z $z4h_win_home ]] || hash -d w=$z4h_win_home
-alias wiz='python3 ~/.claude/skills/wiz/wiz.py'
+# ── Tools ────────────────────────────────────────────────────
+[[ -t 0 ]] && source <(fzf --zsh)
+eval "$(zoxide init zsh --cmd cd)"
+eval "$(starship init zsh)"
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Must stay last.
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

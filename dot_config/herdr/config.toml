@@ -2,7 +2,7 @@ onboarding = false
 [experimental]
 kitty_graphics = true
 [terminal]
-default_shell = "nu"
+default_shell = "zsh"
 new_cwd = "follow"
 [keys]
 prefix = "ctrl+;"

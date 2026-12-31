@@ -1,6 +1,5 @@
-# ── Environment ──────────────────────────────────────────────
-# Above the interactive check, so tools that source this file get it too.
-typeset -U path fpath
+# ── Path ─────────────────────────────────────────────────────
+typeset -U path
 path=(
   ~/.local/bin
   /opt/homebrew/opt/python@3.13/libexec/bin
@@ -11,36 +10,15 @@ path=(
   $path
   ~/.opencode/bin
 )
-fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 
-export XDG_CONFIG_HOME=~/.config
 export EDITOR=nvim
-export STARSHIP_CONFIG=~/.config/starship/starship.toml
-export LS_COLORS="di=34:ln=36:ex=32:or=31:tw=34:ow=34:st=34:pi=35:so=35:bd=35:cd=35"
+export XDG_CONFIG_HOME=~/.config
 
-# Coding agents source this file; keep `cd` standard for them.
+# Coding agents source this file; they only need the lines above.
 [[ -o interactive ]] || return 0
 
-# ── History ──────────────────────────────────────────────────
-HISTFILE=~/.zsh_history
-HISTSIZE=100000
-SAVEHIST=100000
-setopt share_history hist_ignore_all_dups hist_ignore_space
-
-# ── Editing and completion ───────────────────────────────────
-setopt auto_cd interactive_comments
-
-bindkey -v
-KEYTIMEOUT=1
-bindkey '^?' backward-delete-char
-bindkey '^[[3~' delete-char
-bindkey '^[[H' beginning-of-line
-bindkey '^[[F' end-of-line
-
-autoload -Uz compinit && compinit
-zstyle ':completion:*' menu select
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+# zsh turns on vi keys by itself when EDITOR contains "vi".
+bindkey -e
 
 # ── Aliases ──────────────────────────────────────────────────
 alias n=nvim
@@ -48,31 +26,53 @@ alias g=lazygit
 alias y=yazi
 alias c=claude
 alias o=opencode
-alias h=herdr
-alias t=tmux
-alias tl='tmux list-sessions'
-alias ta='tmux attach -t'
-alias tk='tmux kill-session -t'
-alias tka='tmux kill-server'
-commit() {
-  claude -p '/caveman-commit Actually run the git commands now. Review staged and unstaged changes, run git add -A, then run git commit with a clear conventional commit message.' --model claude-haiku-4-5 --allowedTools 'Bash(git status)' 'Bash(git status *)' 'Bash(git diff)' 'Bash(git diff *)' 'Bash(git log)' 'Bash(git log *)' 'Bash(git add *)' 'Bash(git commit *)' "$@"
-}
-ip() { ifconfig | awk '/^[a-z]/ { name = $1 } /inet6? / { print name, $2 }' | column -t }
 
-# ── ls as a table ────────────────────────────────────────────
+# ── Tables: ls and ip ────────────────────────────────────────
+# _table <right-aligned columns> <color per column> <cells...>
+# The first row is the header; color @ takes the row's entry in the caller's $color.
+_table() {
+  emulate -L zsh
+  local right=" $1 " i c row cell line out hue
+  local -a w cells colors=(${=2})
+  local cols=$#colors
+  shift 2
+  cells=("$@")
+  for (( i = 1; i <= $#cells; i++ )); do
+    c=$(( (i - 1) % cols + 1 ))
+    (( ${(m)#cells[i]} > ${w[c]:-0} )) && w[c]=${(m)#cells[i]}
+  done
+  for (( c = 1; c <= cols; c++ )); do line+="X${(l:w[c]+2::─:)}"; done
+  line=${line#X}
+  print -r -- "╭${line//X/┬}╮"
+  for (( row = 0; row * cols < $#cells; row++ )); do
+    out=
+    for (( c = 1; c <= cols; c++ )); do
+      cell=$cells[row*cols+c]
+      if [[ $right == *" $c "* ]]; then cell=${(ml:w[c]:)cell}; else cell=${(mr:w[c]:)cell}; fi
+      hue=1
+      (( row )) && hue=${colors[c]/@/$color[row+1]}
+      out+="│ "$'\e['"${hue}m$cell"$'\e[0m '
+    done
+    print -r -- "$out│"
+    (( row )) || print -r -- "├${line//X/┼}┤"
+  done
+  print -r -- "╰${line//X/┴}╯"
+}
+
 function ls {
   # Table for `ls` or `ls folder` in a terminal; anything else is the normal ls.
   if [[ ! -t 1 || $# -gt 1 || ( $# -eq 1 && ! -d $1 ) ]]; then command ls "$@"; return; fi
   emulate -L zsh
   zmodload -F zsh/stat b:zstat
-  local f n unit i c row line max=$(( COLUMNS - 50 ))
+  local f n unit c max=$(( COLUMNS - 50 ))
   local -A st
-  local -a cells=('#' name type size modified) color=('') w=(0 0 0 0 0)
+  local -a cells=('#' name type size modified) color=('')
   for f in ${1:-.}/*(N); do
     zstat -L -s -F '%Y-%m-%d %H:%M' -H st -- $f || continue
     case $st[mode] in
       d*) color+=(34) c=dir ;;
       l*) color+=(36) c=symlink ;;
+      *x*) color+=(32) c=file ;;
       *)  color+=(0)  c=file ;;
     esac
     n=$st[size]
@@ -80,34 +80,49 @@ function ls {
     [[ $unit == B ]] || printf -v n '%.1f' $n
     f=${(V)f:t}
     (( max > 10 && ${(m)#f} > max )) && f="${(mr:max-1:)f}…"
-    cells+=($(( ${#color} - 2 )) "$f" $c "$n $unit" "$st[mtime]")
+    cells+=($(( $#color - 2 )) "$f" $c "$n $unit" "$st[mtime]")
   done
-  (( ${#color} > 1 )) || return 0
-  for (( i = 1; i <= $#cells; i++ )); do
-    c=$(( (i - 1) % 5 + 1 ))
-    (( ${(m)#cells[i]} > w[c] )) && w[c]=${(m)#cells[i]}
-  done
-  line="${(l:w[1]+2::─:)}X${(l:w[2]+2::─:)}X${(l:w[3]+2::─:)}X${(l:w[4]+2::─:)}X${(l:w[5]+2::─:)}"
-  print -r -- "╭${line//X/┬}╮"
-  for (( row = 0; row < $#color; row++ )); do
-    i=$(( row * 5 ))
-    print -r -- "│ ${(ml:w[1]:)cells[i+1]} │ "$'\e['"${color[row+1]:-1}m${(mr:w[2]:)cells[i+2]}"$'\e[0m'" │ ${(mr:w[3]:)cells[i+3]} │ ${(ml:w[4]:)cells[i+4]} │ ${(mr:w[5]:)cells[i+5]} │"
-    (( row )) || print -r -- "├${line//X/┼}┤"
-  done
-  print -r -- "╰${line//X/┴}╯"
+  (( $#color > 1 )) || return 0
+  _table '1 4' '1 @ 0 36 35' "${cells[@]}"
 }
 
-# ── Herdr: name the pane after the folder ────────────────────
-if [[ -n $HERDR_PANE_ID ]]; then
-  _herdr_pane_name() { herdr pane rename "$HERDR_PANE_ID" "${PWD:t}" &>/dev/null &! }
-  chpwd_functions+=(_herdr_pane_name)
-  _herdr_pane_name
-fi
+ip() {
+  local name addr list=$(ifconfig | awk '/^[a-z]/ { sub(/:$/, "", $1); name = $1 } /inet6? / { print name, $2 }')
+  # Plain lines when piped, so `ip | grep en0` stays usable.
+  [[ -t 1 ]] || { print -r -- "$list"; return; }
+  local -a cells=('#' name ip)
+  while read -r name addr; do
+    cells+=($(( $#cells / 3 - 1 )) $name $addr)
+  done <<< "$list"
+  _table 1 '1 35 0' "${cells[@]}"
+}
 
-# ── Tools ────────────────────────────────────────────────────
-[[ -t 0 ]] && source <(fzf --zsh)
-eval "$(zoxide init zsh --cmd cd)"
+# ── Prompt ───────────────────────────────────────────────────
+export STARSHIP_CONFIG=~/.config/starship/starship.toml
 eval "$(starship init zsh)"
-source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-# Must stay last.
+
+# ── Command colors, matched to the old Nushell theme ─────────
+typeset -A ZSH_HIGHLIGHT_STYLES=(
+  builtin              fg=cyan,bold
+  function             fg=cyan,bold
+  reserved-word        fg=cyan,bold
+  command              fg=cyan
+  alias                fg=cyan
+  precommand           fg=cyan
+  arg0                 fg=cyan
+  unknown-token        fg=cyan
+  path                 fg=cyan
+  path_prefix          fg=cyan
+  globbing             fg=cyan,bold
+  default              fg=green,bold
+  single-hyphen-option fg=green,bold
+  double-hyphen-option fg=green,bold
+  single-quoted-argument fg=green,bold
+  double-quoted-argument fg=green,bold
+  dollar-quoted-argument fg=green,bold
+  dollar-double-quoted-argument fg=magenta
+  assign               fg=magenta
+  commandseparator     fg=magenta,bold
+  redirection          fg=magenta,bold
+)
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

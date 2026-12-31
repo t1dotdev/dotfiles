@@ -101,6 +101,9 @@ ip() {
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 eval "$(starship init zsh)"
 
+# ── cd jumps to folders you have visited ─────────────────────
+eval "$(zoxide init zsh --cmd cd)"
+
 # ── Command colors, matched to the old Nushell theme ─────────
 typeset -A ZSH_HIGHLIGHT_STYLES=(
   builtin              fg=cyan,bold
